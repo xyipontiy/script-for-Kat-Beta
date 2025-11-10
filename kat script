@@ -1,0 +1,861 @@
+-- KAT BETA PRO ULTIMATE v6.0
+-- Создатель: @famehype
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local Camera = workspace.CurrentCamera
+
+-- 🔑 ПРОВЕРКА КЛЮЧА
+local function CheckKey()
+    local correctKey = "2WQTE393KTRDKCNE93OEKS020"
+    local input = ""
+    
+    -- Создаем GUI для ввода ключа
+    local KeyGUI = Instance.new("ScreenGui")
+    local MainFrame = Instance.new("Frame")
+    local KeyBox = Instance.new("TextBox")
+    local ActivateBtn = Instance.new("TextButton")
+    local Title = Instance.new("TextLabel")
+    
+    KeyGUI.Name = "KeySystem"
+    KeyGUI.Parent = game.CoreGui
+    
+    MainFrame.Size = UDim2.new(0, 350, 0, 200)
+    MainFrame.Position = UDim2.new(0.5, -175, 0.5, -100)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    MainFrame.BorderSizePixel = 0
+    MainFrame.Parent = KeyGUI
+    
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 12)
+    Corner.Parent = MainFrame
+    
+    Title.Size = UDim2.new(1, 0, 0, 40)
+    Title.Position = UDim2.new(0, 0, 0, 10)
+    Title.Text = "KAT BETA PRO - @famehype"
+    Title.TextColor3 = Color3.fromRGB(0, 200, 255)
+    Title.BackgroundTransparency = 1
+    Title.Font = Enum.Font.GothamBold
+    Title.TextSize = 18
+    Title.Parent = MainFrame
+    
+    KeyBox.Size = UDim2.new(0, 300, 0, 40)
+    KeyBox.Position = UDim2.new(0, 25, 0, 70)
+    KeyBox.PlaceholderText = "Введите ключ активации..."
+    KeyBox.Text = ""
+    KeyBox.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+    KeyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+    KeyBox.Font = Enum.Font.Gotham
+    KeyBox.TextSize = 14
+    KeyBox.Parent = MainFrame
+    
+    local KeyCorner = Instance.new("UICorner")
+    KeyCorner.CornerRadius = UDim.new(0, 8)
+    KeyCorner.Parent = KeyBox
+    
+    ActivateBtn.Size = UDim2.new(0, 300, 0, 40)
+    ActivateBtn.Position = UDim2.new(0, 25, 0, 120)
+    ActivateBtn.Text = "АКТИВИРОВАТЬ"
+    ActivateBtn.BackgroundColor3 = Color3.fromRGB(0, 100, 200)
+    ActivateBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ActivateBtn.Font = Enum.Font.GothamBold
+    ActivateBtn.TextSize = 14
+    ActivateBtn.Parent = MainFrame
+    
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 8)
+    BtnCorner.Parent = ActivateBtn
+    
+    local function Activate()
+        if KeyBox.Text == correctKey then
+            KeyGUI:Destroy()
+            return true
+        else
+            KeyBox.Text = "❌ НЕВЕРНЫЙ КЛЮЧ!"
+            KeyBox.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+            wait(2)
+            KeyBox.Text = ""
+            KeyBox.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+            return false
+        end
+    end
+    
+    ActivateBtn.MouseButton1Click:Connect(Activate)
+    KeyBox.FocusLost:Connect(function(enter)
+        if enter then Activate() end
+    end)
+    
+    repeat wait() until not KeyGUI.Parent
+    return true
+end
+
+-- 🔧 ОСНОВНЫЕ ПЕРЕМЕННЫЕ
+local Cheats = {
+    Aimbot = {
+        Enabled = false,
+        FOV = 100,
+        Smoothness = 0.8,
+        TeamCheck = true,
+        VisibleCheck = true
+    },
+    ESP = {
+        Enabled = false,
+        Boxes = true,
+        Tracers = true,
+        Names = true,
+        Distance = true
+    },
+    Movement = {
+        Speed = false,
+        SpeedValue = 50,
+        Jump = false,
+        JumpValue = 100,
+        NoClip = false
+    },
+    Visuals = {
+        Rainbow = false,
+        Fullbright = false
+    }
+}
+
+local Connections = {}
+local ESPFolders = {}
+
+-- 🎨 СОЗДАНИЕ ГЛАВНОГО GUI
+local function CreateMainGUI()
+    local ScreenGui = Instance.new("ScreenGui")
+
+ScreenGui.Name = "MainGUI"
+    ScreenGui.Parent = game.CoreGui
+    
+    -- Главный фрейм
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Size = UDim2.new(0, 400, 0, 500)
+    MainFrame.Position = UDim2.new(0, 10, 0, 10)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+    MainFrame.BorderSizePixel = 0
+    MainFrame.Parent = ScreenGui
+    
+    local MainCorner = Instance.new("UICorner")
+    MainCorner.CornerRadius = UDim.new(0, 12)
+    MainCorner.Parent = MainFrame
+    
+    -- Верхняя панель
+    local TopBar = Instance.new("Frame")
+    TopBar.Size = UDim2.new(1, 0, 0, 50)
+    TopBar.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+    TopBar.BorderSizePixel = 0
+    TopBar.Parent = MainFrame
+    
+    local TopCorner = Instance.new("UICorner")
+    TopCorner.CornerRadius = UDim.new(0, 12)
+    TopCorner.Parent = TopBar
+    
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(0, 250, 1, 0)
+    Title.Position = UDim2.new(0, 15, 0, 0)
+    Title.Text = "KAT BETA PRO - @famehype"
+    Title.TextColor3 = Color3.fromRGB(0, 200, 255)
+    Title.BackgroundTransparency = 1
+    Title.Font = Enum.Font.GothamBold
+    Title.TextSize = 16
+    Title.TextXAlignment = Enum.TextXAlignment.Left
+    Title.Parent = TopBar
+    
+    -- Кнопка закрытия
+    local CloseBtn = Instance.new("TextButton")
+    CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+    CloseBtn.Position = UDim2.new(1, -40, 0, 10)
+    CloseBtn.Text = "×"
+    CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+    CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    CloseBtn.Font = Enum.Font.GothamBold
+    CloseBtn.TextSize = 18
+    CloseBtn.Parent = TopBar
+    
+    local CloseCorner = Instance.new("UICorner")
+    CloseCorner.CornerRadius = UDim.new(0, 6)
+    CloseCorner.Parent = CloseBtn
+    
+    -- Кнопка скрытия
+    local HideBtn = Instance.new("TextButton")
+    HideBtn.Size = UDim2.new(0, 30, 0, 30)
+    HideBtn.Position = UDim2.new(1, -80, 0, 10)
+    HideBtn.Text = "─"
+    HideBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 100)
+    HideBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    HideBtn.Font = Enum.Font.GothamBold
+    HideBtn.TextSize = 16
+    HideBtn.Parent = TopBar
+    
+    local HideCorner = Instance.new("UICorner")
+    HideCorner.CornerRadius = UDim.new(0, 6)
+    HideCorner.Parent = HideBtn
+    
+    -- Табы
+    local TabContainer = Instance.new("Frame")
+    TabContainer.Size = UDim2.new(1, -30, 0, 40)
+    TabContainer.Position = UDim2.new(0, 15, 0, 60)
+    TabContainer.BackgroundTransparency = 1
+    TabContainer.Parent = MainFrame
+    
+    local Tabs = {"AIMBOT", "VISUALS", "MOVEMENT", "MISC"}
+    local CurrentTab = "AIMBOT"
+    
+    for i, tabName in pairs(Tabs) do
+        local TabBtn = Instance.new("TextButton")
+        TabBtn.Size = UDim2.new(0.25, -5, 1, 0)
+        TabBtn.Position = UDim2.new((i-1)/4, 0, 0, 0)
+        TabBtn.Text = tabName
+        TabBtn.BackgroundColor3 = tabName == "AIMBOT" and Color3.fromRGB(0, 100, 200) or Color3.fromRGB(50, 50, 70)
+        TabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        TabBtn.Font = Enum.Font.GothamSemibold
+        TabBtn.TextSize = 12
+        TabBtn.Parent = TabContainer
+        
+        local TabCorner = Instance.new("UICorner")
+        TabCorner.CornerRadius = UDim.new(0, 6)
+        TabCorner.Parent = TabBtn
+        
+        TabBtn.MouseButton1Click:Connect(function()
+            CurrentTab = tabName
+            UpdateTabContent(tabName)
+            for _, btn in pairs(TabContainer:GetChildren()) do
+                if btn:IsA("TextButton") then
+                    btn.BackgroundColor3 = btn.Text == tabName and Color3.fromRGB(0, 100, 200) or Color3.fromRGB(50, 50, 70)
+                end
+            end
+        end)
+    end
+    
+    -- Контент
+    local ContentFrame = Instance.new("ScrollingFrame")
+
+ContentFrame.Size = UDim2.new(1, -30, 1, -120)
+    ContentFrame.Position = UDim2.new(0, 15, 0, 110)
+    ContentFrame.BackgroundTransparency = 1
+    ContentFrame.ScrollBarThickness = 6
+    ContentFrame.CanvasSize = UDim2.new(0, 0, 0, 600)
+    ContentFrame.Parent = MainFrame
+    
+    -- 🎯 ФУНКЦИИ ДЛЯ ТАБОВ
+    function UpdateTabContent(tabName)
+        ContentFrame:ClearAllChildren()
+        ContentFrame.CanvasPosition = Vector2.new(0, 0)
+        
+        if tabName == "AIMBOT" then
+            CreateAimbotTab()
+        elseif tabName == "VISUALS" then
+            CreateVisualsTab()
+        elseif tabName == "MOVEMENT" then
+            CreateMovementTab()
+        elseif tabName == "MISC" then
+            CreateMiscTab()
+        end
+    end
+    
+    function CreateAimbotTab()
+        local yPos = 10
+        
+        CreateToggle("Включить Aimbot", yPos, Cheats.Aimbot.Enabled, function(value)
+            Cheats.Aimbot.Enabled = value
+        end)
+        yPos = yPos + 50
+        
+        CreateSlider("FOV", yPos, 10, 300, Cheats.Aimbot.FOV, function(value)
+            Cheats.Aimbot.FOV = value
+        end)
+        yPos = yPos + 60
+        
+        CreateSlider("Плавность", yPos, 0.1, 1, Cheats.Aimbot.Smoothness, function(value)
+            Cheats.Aimbot.Smoothness = value
+        end)
+        yPos = yPos + 60
+        
+        CreateToggle("Проверка команды", yPos, Cheats.Aimbot.TeamCheck, function(value)
+            Cheats.Aimbot.TeamCheck = value
+        end)
+        yPos = yPos + 50
+        
+        CreateToggle("Проверка видимости", yPos, Cheats.Aimbot.VisibleCheck, function(value)
+            Cheats.Aimbot.VisibleCheck = value
+        end)
+    end
+    
+    function CreateVisualsTab()
+        local yPos = 10
+        
+        CreateToggle("Включить ESP", yPos, Cheats.ESP.Enabled, function(value)
+            Cheats.ESP.Enabled = value
+            UpdateESP()
+        end)
+        yPos = yPos + 50
+        
+        CreateToggle("Боксы", yPos, Cheats.ESP.Boxes, function(value)
+            Cheats.ESP.Boxes = value
+        end)
+        yPos = yPos + 50
+        
+        CreateToggle("Трейсеры", yPos, Cheats.ESP.Tracers, function(value)
+            Cheats.ESP.Tracers = value
+        end)
+        yPos = yPos + 50
+        
+        CreateToggle("Имена", yPos, Cheats.ESP.Names, function(value)
+            Cheats.ESP.Names = value
+        end)
+        yPos = yPos + 50
+        
+        CreateToggle("Дистанция", yPos, Cheats.ESP.Distance, function(value)
+            Cheats.ESP.Distance = value
+        end)
+    end
+    
+    function CreateMovementTab()
+        local yPos = 10
+        
+        CreateToggle("Скорость", yPos, Cheats.Movement.Speed, function(value)
+            Cheats.Movement.Speed = value
+            if value then
+                ApplySpeedHack()
+            end
+        end)
+        yPos = yPos + 50
+        
+        CreateSlider("Значение скорости", yPos, 16, 100, Cheats.Movement.SpeedValue, function(value)
+            Cheats.Movement.SpeedValue = value
+        end)
+        yPos = yPos + 60
+        
+        CreateToggle("Супер прыжок", yPos, Cheats.Movement.Jump, function(value)
+            Cheats.Movement.Jump = value
+            if value then
+                ApplyJumpHack()
+            end
+        end)
+        yPos = yPos + 50
+        
+        CreateToggle("NoClip", yPos, Cheats.Movement.NoClip, function(value)
+            Cheats.Movement.NoClip = value
+            if value then
+                ApplyNoClip()
+            end
+        end)
+    end
+    
+    function CreateMiscTab()
+        local yPos = 10
+        
+        CreateToggle("Радужный режим", yPos, Cheats.Visuals.Rainbow, function(value)
+            Cheats.Visuals.Rainbow = value
+            if value then
+                StartRainbow()
+            end
+        end)
+        yPos = yPos + 50
+
+CreateToggle("Полная яркость", yPos, Cheats.Visuals.Fullbright, function(value)
+            Cheats.Visuals.Fullbright = value
+            if value then
+                ApplyFullbright()
+            end
+        end)
+        yPos = yPos + 50
+        
+        CreateButton("Изменить цвет неба", yPos, function()
+            ChangeSkyColor()
+        end)
+        yPos = yPos + 50
+        
+        CreateButton("Сбросить всё", yPos, function()
+            ResetAll()
+        end, Color3.fromRGB(200, 60, 60))
+    end
+    
+    -- 🎨 ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ UI
+    function CreateToggle(text, yPos, default, callback)
+        local ToggleFrame = Instance.new("Frame")
+        ToggleFrame.Size = UDim2.new(1, 0, 0, 40)
+        ToggleFrame.Position = UDim2.new(0, 0, 0, yPos)
+        ToggleFrame.BackgroundTransparency = 1
+        ToggleFrame.Parent = ContentFrame
+        
+        local Label = Instance.new("TextLabel")
+        Label.Size = UDim2.new(0.7, 0, 1, 0)
+        Label.Position = UDim2.new(0, 0, 0, 0)
+        Label.Text = text
+        Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+        Label.BackgroundTransparency = 1
+        Label.Font = Enum.Font.Gotham
+        Label.TextSize = 14
+        Label.TextXAlignment = Enum.TextXAlignment.Left
+        Label.Parent = ToggleFrame
+        
+        local ToggleBtn = Instance.new("TextButton")
+        ToggleBtn.Size = UDim2.new(0, 60, 0, 30)
+        ToggleBtn.Position = UDim2.new(1, -70, 0.5, -15)
+        ToggleBtn.Text = ""
+        ToggleBtn.BackgroundColor3 = default and Color3.fromRGB(0, 200, 100) or Color3.fromRGB(80, 80, 100)
+        ToggleBtn.Parent = ToggleFrame
+        
+        local ToggleCorner = Instance.new("UICorner")
+        ToggleCorner.CornerRadius = UDim.new(0, 15)
+        ToggleCorner.Parent = ToggleBtn
+        
+        local ToggleDot = Instance.new("Frame")
+        ToggleDot.Size = UDim2.new(0, 20, 0, 20)
+        ToggleDot.Position = UDim2.new(0, default and 35 or 5, 0.5, -10)
+        ToggleDot.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        ToggleDot.Parent = ToggleBtn
+        
+        local DotCorner = Instance.new("UICorner")
+        DotCorner.CornerRadius = UDim.new(0, 10)
+        DotCorner.Parent = ToggleDot
+        
+        ToggleBtn.MouseButton1Click:Connect(function()
+            local newValue = not default
+            callback(newValue)
+            ToggleBtn.BackgroundColor3 = newValue and Color3.fromRGB(0, 200, 100) or Color3.fromRGB(80, 80, 100)
+            TweenService:Create(ToggleDot, TweenInfo.new(0.2), {
+                Position = UDim2.new(0, newValue and 35 or 5, 0.5, -10)
+            }):Play()
+            default = newValue
+        end)
+        
+        return ToggleFrame
+    end
+    
+    function CreateSlider(text, yPos, min, max, default, callback)
+        local SliderFrame = Instance.new("Frame")
+        SliderFrame.Size = UDim2.new(1, 0, 0, 50)
+        SliderFrame.Position = UDim2.new(0, 0, 0, yPos)
+        SliderFrame.BackgroundTransparency = 1
+        SliderFrame.Parent = ContentFrame
+        
+        local Label = Instance.new("TextLabel")
+        Label.Size = UDim2.new(1, 0, 0, 20)
+        Label.Position = UDim2.new(0, 0, 0, 0)
+        Label.Text = text .. ": " .. default
+        Label.TextColor3 = Color3.fromRGB(255, 255, 255)
+        Label.BackgroundTransparency = 1
+        Label.Font = Enum.Font.Gotham
+        Label.TextSize = 14
+        Label.TextXAlignment = Enum.TextXAlignment.Left
+        Label.Parent = SliderFrame
+        
+        local Track = Instance.new("Frame")
+        Track.Size = UDim2.new(1, 0, 0, 6)
+        Track.Position = UDim2.new(0, 0, 0, 30)
+        Track.BackgroundColor3 = Color3.fromRGB(60, 60, 80)
+        Track.Parent = SliderFrame
+        
+        local TrackCorner = Instance.new("UICorner")
+        TrackCorner.CornerRadius = UDim.new(0, 3)
+
+TrackCorner.Parent = Track
+        
+        local Fill = Instance.new("Frame")
+        Fill.Size = UDim2.new((default - min)/(max - min), 0, 1, 0)
+        Fill.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+        Fill.Parent = Track
+        
+        local FillCorner = Instance.new("UICorner")
+        FillCorner.CornerRadius = UDim.new(0, 3)
+        FillCorner.Parent = Fill
+        
+        local Handle = Instance.new("TextButton")
+        Handle.Size = UDim2.new(0, 16, 0, 16)
+        Handle.Position = UDim2.new((default - min)/(max - min), -8, 0.5, -8)
+        Handle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        Handle.Text = ""
+        Handle.Parent = Track
+        
+        local HandleCorner = Instance.new("UICorner")
+        HandleCorner.CornerRadius = UDim.new(0, 8)
+        HandleCorner.Parent = Handle
+        
+        local dragging = false
+        
+        Handle.MouseButton1Down:Connect(function()
+            dragging = true
+        end)
+        
+        UserInputService.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                dragging = false
+            end
+        end)
+        
+        local function UpdateSlider()
+            local mousePos = UserInputService:GetMouseLocation()
+            local trackPos = Track.AbsolutePosition
+            local trackSize = Track.AbsoluteSize
+            
+            local relativeX = math.clamp((mousePos.X - trackPos.X) / trackSize.X, 0, 1)
+            local value = math.floor(min + (max - min) * relativeX)
+            
+            Fill.Size = UDim2.new(relativeX, 0, 1, 0)
+            Handle.Position = UDim2.new(relativeX, -8, 0.5, -8)
+            Label.Text = text .. ": " .. value
+            callback(value)
+        end
+        
+        Handle.MouseMoved:Connect(function()
+            if dragging then
+                UpdateSlider()
+            end
+        end)
+        
+        return SliderFrame
+    end
+    
+    function CreateButton(text, yPos, callback, color)
+        local Button = Instance.new("TextButton")
+        Button.Size = UDim2.new(1, 0, 0, 40)
+        Button.Position = UDim2.new(0, 0, 0, yPos)
+        Button.Text = text
+        Button.BackgroundColor3 = color or Color3.fromRGB(0, 100, 200)
+        Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+        Button.Font = Enum.Font.GothamSemibold
+        Button.TextSize = 14
+        Button.Parent = ContentFrame
+        
+        local ButtonCorner = Instance.new("UICorner")
+        ButtonCorner.CornerRadius = UDim.new(0, 8)
+        ButtonCorner.Parent = Button
+        
+        Button.MouseButton1Click:Connect(callback)
+        
+        return Button
+    end
+    
+    -- 🎯 AIMBOT СИСТЕМА
+    local function AimbotLoop()
+        if not Cheats.Aimbot.Enabled then return end
+        
+        local closestPlayer = nil
+        local closestDistance = Cheats.Aimbot.FOV
+        
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and player.Character then
+                local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+                local head = player.Character:FindFirstChild("Head")
+                
+                if humanoid and humanoid.Health > 0 and head then
+                    -- Проверка команды
+                    if Cheats.Aimbot.TeamCheck and player.Team == LocalPlayer.Team then
+                        continue
+                    end
+                    
+                    -- Проверка видимости
+                    if Cheats.Aimbot.VisibleCheck then
+                        local ray = Ray.new(Camera.CFrame.Position, (head.Position - Camera.CFrame.Position).Unit * 1000)
+                        local part, position = workspace:FindPartOnRay(ray, LocalPlayer.Character)
+                        if part and not part:IsDescendantOf(player.Character) then
+
+continue
+                        end
+                    end
+                    
+                    local screenPoint, onScreen = Camera:WorldToViewportPoint(head.Position)
+                    
+                    if onScreen then
+                        local mousePos = UserInputService:GetMouseLocation()
+                        local distance = (Vector2.new(screenPoint.X, screenPoint.Y) - Vector2.new(mousePos.X, mousePos.Y)).Magnitude
+                        
+                        if distance < closestDistance then
+                            closestDistance = distance
+                            closestPlayer = player
+                        end
+                    end
+                end
+            end
+        end
+        
+        if closestPlayer and closestPlayer.Character and closestPlayer.Character:FindFirstChild("Head") then
+            local targetHead = closestPlayer.Character.Head
+            local currentCFrame = Camera.CFrame
+            local targetPosition = targetHead.Position
+            
+            -- Плавное наведение
+            local smoothness = 1 - Cheats.Aimbot.Smoothness
+            local newCFrame = currentCFrame:Lerp(CFrame.lookAt(currentCFrame.Position, targetPosition), smoothness)
+            Camera.CFrame = newCFrame
+        end
+    end
+    
+    -- 👁️ ESP СИСТЕМА
+    function UpdateESP()
+        if not Cheats.ESP.Enabled then
+            for _, obj in pairs(ESPFolders) do
+                if obj then
+                    obj:Destroy()
+                end
+            end
+            ESPFolders = {}
+            return
+        end
+        
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and player.Character then
+                CreateESP(player)
+            end
+        end
+    end
+    
+    function CreateESP(player)
+        if ESPFolders[player] then
+            ESPFolders[player]:Destroy()
+        end
+        
+        local ESPFolder = Instance.new("Folder")
+        ESPFolder.Name = player.Name .. "_ESP"
+        ESPFolder.Parent = game.CoreGui
+        
+        ESPFolders[player] = ESPFolder
+        
+        local function UpdateESPVisuals(character)
+            if not character then return end
+            
+            local head = character:WaitForChild("Head")
+            local humanoid = character:FindFirstChildOfClass("Humanoid")
+            
+            if not head or not humanoid then return end
+            
+            -- Бокс ESP
+            if Cheats.ESP.Boxes then
+                local highlight = Instance.new("Highlight")
+                highlight.FillColor = player.Team == LocalPlayer.Team and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
+                highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                highlight.FillTransparency = 0.5
+                highlight.OutlineTransparency = 0
+                highlight.Adornee = character
+                highlight.Parent = ESPFolder
+            end
+            
+            -- Имя и дистанция
+            if Cheats.ESP.Names or Cheats.ESP.Distance then
+                local billboard = Instance.new("BillboardGui")
+                billboard.Size = UDim2.new(0, 200, 0, 50)
+                billboard.Adornee = head
+                billboard.AlwaysOnTop = true
+                billboard.Parent = ESPFolder
+                
+                local nameLabel = Instance.new("TextLabel")
+                nameLabel.Size = UDim2.new(1, 0, 0, 20)
+                nameLabel.Position = UDim2.new(0, 0, 0, 0)
+                nameLabel.Text = Cheats.ESP.Names and player.Name or ""
+                nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+                nameLabel.BackgroundTransparency = 1
+                nameLabel.Font = Enum.Font.GothamBold
+                nameLabel.TextSize = 14
+
+nameLabel.Parent = billboard
+                
+                local distanceLabel = Instance.new("TextLabel")
+                distanceLabel.Size = UDim2.new(1, 0, 0, 20)
+                distanceLabel.Position = UDim2.new(0, 0, 0, 20)
+                distanceLabel.Text = Cheats.ESP.Distance and "Дистанция: " .. math.floor((head.Position - LocalPlayer.Character.Head.Position).Magnitude) or ""
+                distanceLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+                distanceLabel.BackgroundTransparency = 1
+                distanceLabel.Font = Enum.Font.Gotham
+                distanceLabel.TextSize = 12
+                distanceLabel.Parent = billboard
+            end
+        end
+        
+        UpdateESPVisuals(player.Character)
+        player.CharacterAdded:Connect(UpdateESPVisuals)
+    end
+    
+    -- 🏃‍♂️ СИСТЕМА ДВИЖЕНИЯ
+    function ApplySpeedHack()
+        if not Cheats.Movement.Speed then return end
+        
+        local character = LocalPlayer.Character
+        if not character then return end
+        
+        local humanoid = character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid.WalkSpeed = Cheats.Movement.SpeedValue
+        end
+    end
+    
+    function ApplyJumpHack()
+        if not Cheats.Movement.Jump then return end
+        
+        local character = LocalPlayer.Character
+        if not character then return end
+        
+        local humanoid = character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid.JumpPower = Cheats.Movement.JumpValue
+        end
+    end
+    
+    function ApplyNoClip()
+        if not Cheats.Movement.NoClip then return end
+        
+        local character = LocalPlayer.Character
+        if not character then return end
+        
+        for _, part in pairs(character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+    end
+    
+    -- 🌈 ВИЗУАЛЬНЫЕ ФУНКЦИИ
+    function StartRainbow()
+        if not Cheats.Visuals.Rainbow then return end
+        
+        spawn(function()
+            local hue = 0
+            while Cheats.Visuals.Rainbow do
+                hue = (hue + 0.01) % 1
+                local color = Color3.fromHSV(hue, 1, 1)
+                
+                -- Меняем цвет персонажа
+                local character = LocalPlayer.Character
+                if character then
+                    for _, part in pairs(character:GetDescendants()) do
+                        if part:IsA("BasePart") then
+                            part.Color = color
+                        end
+                    end
+                end
+                wait(0.1)
+            end
+        end)
+    end
+    
+    function ApplyFullbright()
+        if not Cheats.Visuals.Fullbright then return end
+        
+        game:GetService("Lighting").GlobalShadows = false
+        game:GetService("Lighting").Brightness = 2
+    end
+    
+    function ChangeSkyColor()
+        local lighting = game:GetService("Lighting")
+        lighting.Ambient = Color3.fromRGB(100, 100, 255)
+        lighting.OutdoorAmbient = Color3.fromRGB(100, 100, 255)
+    end
+    
+    function ResetAll()
+        -- Отключаем все функции
+        for cheatType, cheatTable in pairs(Cheats) do
+            for cheatName, cheatValue in pairs(cheatTable) do
+                if type(cheatValue) == "boolean" then
+                    Cheats[cheatType][cheatName] = false
+                end
+            end
+        end
+        
+        -- Восстанавливаем настройки
+        local character = LocalPlayer.Character
+        if character then
+            local humanoid = character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = 16
+                humanoid.JumpPower = 50
+
+end
+            
+            for _, part in pairs(character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = true
+                end
+            end
+        end
+        
+        UpdateESP()
+        UpdateTabContent(CurrentTab)
+    end
+    
+    -- 🔄 ОСНОВНЫЕ ЦИКЛЫ
+    Connections.aimbot = RunService.RenderStepped:Connect(AimbotLoop)
+    
+    Connections.speed = LocalPlayer.CharacterAdded:Connect(function(character)
+        wait(1)
+        if Cheats.Movement.Speed then ApplySpeedHack() end
+        if Cheats.Movement.Jump then ApplyJumpHack() end
+        if Cheats.Movement.NoClip then ApplyNoClip() end
+    end)
+    
+    -- 🎮 УПРАВЛЕНИЕ GUI
+    local dragging = false
+    local dragInput, dragStart, startPos
+    
+    TopBar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            dragStart = input.Position
+            startPos = MainFrame.Position
+            
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    
+    TopBar.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement then
+            dragInput = input
+        end
+    end)
+    
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+    
+    HideBtn.MouseButton1Click:Connect(function()
+        local targetSize = MainFrame.Size.Y.Offset == 500 and 50 or 500
+        local targetPos = MainFrame.Size.Y.Offset == 500 and UDim2.new(0, 10, 0, 10) or UDim2.new(0, 10, 0, 10)
+        
+        TweenService:Create(MainFrame, TweenInfo.new(0.3), {
+            Size = UDim2.new(0, 400, 0, targetSize)
+        }):Play()
+    end)
+    
+    CloseBtn.MouseButton1Click:Connect(function()
+        -- Отключаем все соединения
+        for _, connection in pairs(Connections) do
+            connection:Disconnect()
+        end
+        
+        -- Отключаем ESP
+        for _, folder in pairs(ESPFolders) do
+            folder:Destroy()
+        end
+        
+        -- Восстанавливаем настройки
+        ResetAll()
+        
+        -- Удаляем GUI
+        ScreenGui:Destroy()
+    end)
+    
+    -- Инициализация
+    UpdateTabContent("AIMBOT")
+    ApplySpeedHack()
+    ApplyJumpHack()
+    
+    print("✅ KAT BETA PRO Ultimate загружен! Создатель: @famehype")
+end
+
+-- 🚀 ЗАПУСК СИСТЕМЫ
+if CheckKey() then
+    wait(1)
+    CreateMainGUI()
+end
